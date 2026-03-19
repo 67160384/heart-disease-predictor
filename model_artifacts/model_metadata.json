@@ -1,0 +1,52 @@
+{
+  "project_name": "Cardiovascular Disease Prediction",
+  "selected_model": "Gradient Boosting",
+  "accuracy": 0.7309,
+  "precision": 0.7477,
+  "recall": 0.6967,
+  "f1_score": 0.7213,
+  "roc_auc": 0.7983,
+  "training_samples": 56000,
+  "test_samples": 14000,
+  "feature_names": [
+    "age",
+    "gender",
+    "height",
+    "weight",
+    "ap_hi",
+    "ap_lo",
+    "cholesterol",
+    "gluc",
+    "smoke",
+    "alco",
+    "active",
+    "age_years",
+    "bmi"
+  ],
+  "all_model_results": [
+    {
+      "Model": "Logistic Regression",
+      "Accuracy": 0.7131,
+      "Precision": 0.7307,
+      "Recall": 0.6747,
+      "F1-score": 0.7015,
+      "ROC-AUC": 0.7779
+    },
+    {
+      "Model": "Random Forest",
+      "Accuracy": 0.7327,
+      "Precision": 0.7541,
+      "Recall": 0.6901,
+      "F1-score": 0.7207,
+      "ROC-AUC": 0.7962
+    },
+    {
+      "Model": "Gradient Boosting",
+      "Accuracy": 0.7309,
+      "Precision": 0.7477,
+      "Recall": 0.6967,
+      "F1-score": 0.7213,
+      "ROC-AUC": 0.7983
+    }
+  ]
+}

@@ -1,8 +1,6 @@
 # =====================================================
 # 1) ติดตั้งและ import library
 # =====================================================
-# ถ้าใช้ Colab/Jupyter และยังไม่ได้ติดตั้ง ให้รันบรรทัดนี้ก่อน
-# !pip install scikit-learn pandas numpy joblib --quiet
 
 import pandas as pd
 import numpy as np
@@ -31,14 +29,13 @@ from sklearn.ensemble import RandomForestClassifier, GradientBoostingClassifier
 # =====================================================
 # 2) โหลดข้อมูล
 # =====================================================
-# ใช้ Path.cwd() เพราะรันใน notebook ได้ง่าย
+
 BASE_DIR = Path.cwd()
 
-# ถ้าไฟล์อยู่ในโฟลเดอร์หลัก ใช้อันนี้
+
 data_path = BASE_DIR / "cardio_train.csv"
 
-# ถ้าไฟล์อยู่ใน data/ ให้เปลี่ยนเป็น:
-# data_path = BASE_DIR / "data" / "cardio_train.csv"
+
 
 df = pd.read_csv(data_path, sep=";")
 
@@ -59,8 +56,7 @@ df["age_years"] = (df["age"] / 365.25).round(1)
 # สร้าง BMI เพิ่ม
 df["bmi"] = df["weight"] / ((df["height"] / 100) ** 2)
 
-# X = ข้อมูล input
-# y = คำตอบที่อยากให้โมเดลทำนาย
+
 X = df.drop(columns=["id", "cardio"], errors="ignore")
 y = df["cardio"]
 

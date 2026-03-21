@@ -51,7 +51,7 @@ training_samples = metadata.get("training_samples", "-")
 test_samples = metadata.get("test_samples", "-")
 
 st.title("❤️ Cardiovascular Disease Prediction Web App")
-st.caption("Machine Learning Classification for Cardiovascular Risk")
+st.caption("แอปทำนายความเสี่ยงโรคหัวใจและหลอดเลือดด้วย Machine Learning")
 
 st.warning(
     "Disclaimer: แอปนี้ใช้เพื่อการศึกษาและคัดกรองเบื้องต้นเท่านั้น "
@@ -66,8 +66,8 @@ with col1:
     **ผู้ใช้มีแนวโน้มเป็นโรคหัวใจและหลอดเลือดหรือไม่**
 
     ผลลัพธ์:
-    - **0 = No Cardiovascular Disease**
-    - **1 = Cardiovascular Disease**
+    - **0 = No Cardiovascular Disease (ไม่พบความเสี่ยง)**
+    - **1 = Cardiovascular Disease (มีความเสี่ยง)**
     """)
 
 with col2:
@@ -86,45 +86,120 @@ with st.expander("ดูผลประเมินโมเดล"):
         "ROC-AUC": roc_auc
     })
 
+with st.expander("คำอธิบายตัวแปรที่ใช้ในแบบฟอร์ม"):
+    st.markdown("""
+    - **Age (years)** = อายุของผู้ใช้ หน่วยเป็นปี  
+    - **Gender** = เพศ  
+    - **Height (cm)** = ส่วนสูง หน่วยเซนติเมตร  
+    - **Weight (kg)** = น้ำหนัก หน่วยกิโลกรัม  
+    - **Systolic Blood Pressure (ap_hi)** = ความดันโลหิตตัวบน  
+    - **Diastolic Blood Pressure (ap_lo)** = ความดันโลหิตตัวล่าง  
+    - **Cholesterol** = ระดับคอเลสเตอรอล  
+    - **Glucose** = ระดับน้ำตาลในเลือด  
+    - **Smoke** = สูบบุหรี่หรือไม่  
+    - **Alcohol intake** = ดื่มแอลกอฮอล์หรือไม่  
+    - **Physically active** = มีการเคลื่อนไหวหรือออกกำลังกายสม่ำเสมอหรือไม่  
+    """)
+
 st.subheader("กรอกข้อมูลผู้ใช้")
 
 with st.form("cardio_form"):
     c1, c2, c3 = st.columns(3)
 
     with c1:
-        age_years = st.number_input("Age (years)", min_value=1, max_value=120, value=55)
-        gender = st.selectbox("Gender", [1, 2], format_func=lambda x: "Female" if x == 1 else "Male")
-        height = st.number_input("Height (cm)", min_value=100, max_value=250, value=165)
-        weight = st.number_input("Weight (kg)", min_value=20.0, max_value=300.0, value=72.0)
+        age_years = st.number_input(
+            "Age (years) — อายุ (ปี)",
+            min_value=1,
+            max_value=120,
+            value=55,
+            help="กรอกอายุของผู้ใช้ หน่วยเป็นปี"
+        )
+
+        gender = st.selectbox(
+            "Gender — เพศ",
+            [1, 2],
+            format_func=lambda x: "Female (หญิง)" if x == 1 else "Male (ชาย)",
+            help="เลือกเพศของผู้ใช้"
+        )
+
+        height = st.number_input(
+            "Height (cm) — ส่วนสูง (เซนติเมตร)",
+            min_value=100,
+            max_value=250,
+            value=165,
+            help="กรอกส่วนสูง หน่วยเซนติเมตร"
+        )
+
+        weight = st.number_input(
+            "Weight (kg) — น้ำหนัก (กิโลกรัม)",
+            min_value=20.0,
+            max_value=300.0,
+            value=72.0,
+            help="กรอกน้ำหนัก หน่วยกิโลกรัม"
+        )
 
     with c2:
-        ap_hi = st.number_input("Systolic Blood Pressure (ap_hi)", min_value=50, max_value=250, value=130)
-        ap_lo = st.number_input("Diastolic Blood Pressure (ap_lo)", min_value=30, max_value=200, value=85)
-        cholesterol = st.selectbox(
-            "Cholesterol",
-            [1, 2, 3],
-            format_func=lambda x: {
-                1: "Normal",
-                2: "Above normal",
-                3: "Well above normal"
-            }[x]
+        ap_hi = st.number_input(
+            "Systolic Blood Pressure (ap_hi) — ความดันตัวบน",
+            min_value=50,
+            max_value=250,
+            value=130,
+            help="ค่าความดันโลหิตตัวบน เช่น 120 หรือ 130"
         )
-        gluc = st.selectbox(
-            "Glucose",
+
+        ap_lo = st.number_input(
+            "Diastolic Blood Pressure (ap_lo) — ความดันตัวล่าง",
+            min_value=30,
+            max_value=200,
+            value=85,
+            help="ค่าความดันโลหิตตัวล่าง เช่น 80 หรือ 85"
+        )
+
+        cholesterol = st.selectbox(
+            "Cholesterol — ระดับคอเลสเตอรอล",
             [1, 2, 3],
             format_func=lambda x: {
-                1: "Normal",
-                2: "Above normal",
-                3: "Well above normal"
-            }[x]
+                1: "Normal (ปกติ)",
+                2: "Above normal (สูงกว่าปกติ)",
+                3: "Well above normal (สูงมาก)"
+            }[x],
+            help="เลือกระดับคอเลสเตอรอลของผู้ใช้"
+        )
+
+        gluc = st.selectbox(
+            "Glucose — ระดับน้ำตาลในเลือด",
+            [1, 2, 3],
+            format_func=lambda x: {
+                1: "Normal (ปกติ)",
+                2: "Above normal (สูงกว่าปกติ)",
+                3: "Well above normal (สูงมาก)"
+            }[x],
+            help="เลือกระดับน้ำตาลในเลือดของผู้ใช้"
         )
 
     with c3:
-        smoke = st.selectbox("Smoke", [0, 1], format_func=lambda x: "No" if x == 0 else "Yes")
-        alco = st.selectbox("Alcohol intake", [0, 1], format_func=lambda x: "No" if x == 0 else "Yes")
-        active = st.selectbox("Physically active", [0, 1], format_func=lambda x: "No" if x == 0 else "Yes")
+        smoke = st.selectbox(
+            "Smoke — การสูบบุหรี่",
+            [0, 1],
+            format_func=lambda x: "No (ไม่สูบ)" if x == 0 else "Yes (สูบ)",
+            help="ผู้ใช้สูบบุหรี่หรือไม่"
+        )
 
-    submitted = st.form_submit_button("Predict")
+        alco = st.selectbox(
+            "Alcohol intake — การดื่มแอลกอฮอล์",
+            [0, 1],
+            format_func=lambda x: "No (ไม่ดื่ม)" if x == 0 else "Yes (ดื่ม)",
+            help="ผู้ใช้ดื่มแอลกอฮอล์หรือไม่"
+        )
+
+        active = st.selectbox(
+            "Physically active — การออกกำลังกาย/เคลื่อนไหวร่างกาย",
+            [0, 1],
+            format_func=lambda x: "No (ไม่ค่อยเคลื่อนไหว)" if x == 0 else "Yes (มีการเคลื่อนไหว/ออกกำลังกาย)",
+            help="ผู้ใช้มีกิจกรรมทางกายหรือออกกำลังกายสม่ำเสมอหรือไม่"
+        )
+
+    submitted = st.form_submit_button("Predict / ทำนายผล")
 
 if submitted:
     age = int(age_years * 365.25)
@@ -151,23 +226,23 @@ if submitted:
     pred = int(pipeline.predict(input_df)[0])
     prob = float(pipeline.predict_proba(input_df)[0][1])
 
-    st.subheader("Prediction Result")
+    st.subheader("Prediction Result / ผลการทำนาย")
 
     if pred == 1:
         st.error("ผลทำนาย: **มีความเสี่ยงโรคหัวใจและหลอดเลือด**")
     else:
         st.success("ผลทำนาย: **ไม่พบความเสี่ยงสูงจากโมเดล**")
 
-    st.metric("Probability of Disease", f"{prob:.2%}")
+    st.metric("Probability of Disease / ความน่าจะเป็นของความเสี่ยง", f"{prob:.2%}")
 
     if prob >= 0.70:
-        risk_level = "High"
+        risk_level = "High (สูง)"
     elif prob >= 0.40:
-        risk_level = "Moderate"
+        risk_level = "Moderate (ปานกลาง)"
     else:
-        risk_level = "Low"
+        risk_level = "Low (ต่ำ)"
 
-    st.metric("Estimated Risk Level", risk_level)
+    st.metric("Estimated Risk Level / ระดับความเสี่ยง", risk_level)
     st.progress(min(max(prob, 0.0), 1.0))
 
     with st.expander("ดูค่าที่กรอก"):
